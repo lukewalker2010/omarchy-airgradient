@@ -86,3 +86,4 @@ shared machines.
 - `BarWidget.qml` — bar pill + panel lifecycle
 - `Panel.qml` — polling, error handling, and the details panel
 - `Model.js` — response parsing, formatting, and exposure bands
+- `preview.png` — marketplace listing preview
