@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "lgw.airgradient",
+  "name": "AirGradient",
+  "version": "1.0.0",
+  "author": "lgw",
+  "license": "MIT",
+  "description": "Live air quality from your AirGradient monitor via the AirGradient cloud API, with a color-coded bar pill and a details panel.",
+  "keywords": [
+    "airgradient",
+    "air-quality",
+    "pm25",
+    "co2",
+    "aqi",
+    "sensor"
+  ],
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "AirGradient",
+    "description": "Live air quality pill with a details panel",
+    "category": "Info",
+    "allowMultiple": true,
+    "defaultSection": "right",
+    "defaults": {
+      "apiToken": "",
+      "locationId": "",
+      "refreshIntervalSec": 60
+    },
+    "schema": [
+      {
+        "key": "apiToken",
+        "type": "string",
+        "label": "AirGradient API token",
+        "description": "From app.airgradient.com → General Settings → Connectivity → API access. Required.",
+        "defaultValue": ""
+      },
+      {
+        "key": "locationId",
+        "type": "integer",
+        "label": "Location ID",
+        "description": "Find it on the Locations Administration page in your AirGradient dashboard (first column of the table). Required.",
+        "defaultValue": ""
+      },
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Refresh interval (seconds)",
+        "min": 10,
+        "max": 900,
+        "step": 10,
+        "defaultValue": 60
+      }
+    ]
+  }
+}
