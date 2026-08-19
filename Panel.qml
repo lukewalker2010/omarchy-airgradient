@@ -54,9 +54,10 @@ Panel {
   readonly property string deviceText: reading ? Model.deviceText(reading) : ""
   readonly property var barSegments: reading ? Model.barSegments(reading, root.barForeground) : []
 
-  // Shown on the bar whenever settings are present; the pill reads "—" until
-  // the first reading arrives so a misconfiguration is never invisible.
-  readonly property bool showPill: configured
+  // Always visible once the widget is on the bar, so a freshly enabled plugin
+  // is never invisible. The pill reads "—" until credentials are configured
+  // and the first reading arrives; the tooltip and panel explain the setup.
+  readonly property bool showPill: true
 
   readonly property string heroMeta: {
     if (!configured) return "Set your API token and location ID in plugin settings"

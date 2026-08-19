@@ -48,9 +48,9 @@ Optional settings:
 omarchy bar set lgw.airgradient refreshIntervalSec 120   # poll seconds, min 10
 ```
 
-The pill appears as soon as both `apiToken` and `locationId` are set and shows
-"–" until the first reading arrives. A wrong token or ID shows the API error
-on the panel instead of silently failing.
+The pill is always visible once the widget is on the bar and shows "–" until
+the first reading arrives. A wrong token or ID shows the API error on the
+panel instead of silently failing.
 
 ## Develop / publish
 
