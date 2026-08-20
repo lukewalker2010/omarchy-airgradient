@@ -46,6 +46,31 @@ function parseReading(raw) {
   }
 }
 
+// Parse the bulk "locations/measures/current" response (an array of readings
+// for every location on the account) into dropdown options. Returns null when
+// the body is not the expected JSON array.
+function parseLocations(raw) {
+  var arr = []
+  try {
+    arr = JSON.parse(String(raw || ""))
+  } catch (e) {
+    return null
+  }
+  if (!Array.isArray(arr)) return null
+  var out = []
+  for (var i = 0; i < arr.length; i++) {
+    var loc = arr[i]
+    if (!loc || loc.locationId === undefined || loc.locationId === null) continue
+    var name = str(loc.locationName)
+    out.push({
+      value: String(loc.locationId),
+      label: (name !== "" ? name : "Location " + loc.locationId) + " (" + loc.locationId + ")"
+    })
+  }
+  out.sort(function(a, b) { return a.label.localeCompare(b.label) })
+  return out
+}
+
 // Standard exposure bands. `upTo` is inclusive. `neutral` metrics (those
 // that are not an exposure index) get no color or category.
 var METRICS = {

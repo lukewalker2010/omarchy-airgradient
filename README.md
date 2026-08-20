@@ -8,7 +8,9 @@ The bar shows a compact pill with PM2.5, CO₂, temperature, and humidity —
 exposure metrics get a color-coded dot (green → yellow → orange → red →
 purple). Click it for a details panel with all six metrics (plus PM10 and
 TVOC); middle-click refreshes; right-click opens your
-[AirGradient dashboard](https://app.airgradient.com/).
+[AirGradient dashboard](https://app.airgradient.com/). The panel includes a
+**location dropdown** to switch which monitor the widget reports, so you do not
+need a terminal for day-to-day changes.
 
 Data is polled from the AirGradient **cloud API** every minute, so it works
 from any network. The dot and metric colors follow standard exposure bands.
@@ -50,7 +52,9 @@ omarchy bar set lgw.airgradient refreshIntervalSec 120   # poll seconds, min 10
 
 The pill is always visible once the widget is on the bar and shows "–" until
 the first reading arrives. A wrong token or ID shows the API error on the
-panel instead of silently failing.
+panel instead of silently failing. The location dropdown refreshes the list
+from the account's bulk endpoint whenever the panel opens, so newly added
+monitors appear without restarting anything.
 
 ## Develop / publish
 

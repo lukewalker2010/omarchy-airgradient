@@ -41,6 +41,17 @@ Panel {
 
   readonly property bool configured: apiToken !== "" && locationId !== ""
 
+  // ---- Location picker -------------------------------------------------
+  property var locationOptions: []
+  property string locationError: ""
+
+  // A change of location means the pill must stop showing the previous
+  // location's reading until its own fetch lands.
+  onLocationIdChanged: {
+    root.reading = null
+    Qt.callLater(root.refresh)
+  }
+
   // ---- State
   property var reading: null
   property string lastError: ""
@@ -102,6 +113,7 @@ Panel {
       lastError = "Set the API token and location ID in the plugin settings."
       return
     }
+    root.fetchLocations()
     if (fetchProc.running) return
     fetchProc.command = [
       "curl", "-fsS", "--max-time", "8",
@@ -110,6 +122,18 @@ Panel {
         + "/measures/current?token=" + encodeURIComponent(apiToken)
     ]
     fetchProc.running = true
+  }
+
+  // Pull the account's location list so the panel can offer a dropdown. The
+  // bulk endpoint needs no location ID, only the API token.
+  function fetchLocations() {
+    if (apiToken === "" || locationsProc.running) return
+    locationsProc.command = [
+      "curl", "-fsS", "--max-time", "8",
+      "https://api.airgradient.com/public/api/v1/locations/measures/current?token="
+        + encodeURIComponent(apiToken)
+    ]
+    locationsProc.running = true
   }
 
   function openDashboard() {
@@ -126,6 +150,36 @@ Panel {
     repeat: true
     triggeredOnStart: true
     onTriggered: root.refresh()
+  }
+
+  Process {
+    id: locationsProc
+    command: []
+
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        var raw = String(text || "").trim()
+        if (!raw) return
+        var parsed = Model.parseLocations(raw)
+        if (!parsed) {
+          root.locationError = "Could not read the location list."
+          return
+        }
+        root.locationError = ""
+        root.locationOptions = parsed
+      }
+    }
+
+    stderr: StdioCollector {
+      id: locationsErr
+      waitForEnd: true
+    }
+
+    onExited: function(exitCode) {
+      if (exitCode === 0) return
+      root.locationError = "Location list unavailable."
+    }
   }
 
   Process {
@@ -310,6 +364,28 @@ Panel {
                     elide: Text.ElideRight
                   }
                 }
+              }
+            }
+          }
+
+          Row {
+            width: parent.width
+            visible: root.configured
+
+            Dropdown {
+              width: parent.width
+              label: "LOCATION"
+              value: root.locationId
+              options: root.locationOptions
+              foreground: root.barForeground
+              accent: Color.accent
+              fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+              onChanged: function(v) {
+                if (v === root.locationId) return
+                Quickshell.execDetached([
+                  "omarchy-shell", "shell", "setBarWidget",
+                  "lgw.airgradient", "locationId", JSON.stringify(v), "{}"
+                ])
               }
             }
           }
