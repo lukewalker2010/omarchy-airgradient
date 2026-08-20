@@ -128,8 +128,8 @@ var METRICS = {
   },
   atmp: {
     label: "Temperature",
-    unit: "°C",
-    shortUnit: "°C",
+    unit: "°F",
+    shortUnit: "°F",
     decimal: 1,
     neutral: true
   },
@@ -151,7 +151,10 @@ function metricValue(reading, metric) {
   var descriptor = metricDescriptor(metric)
   var corrected = reading[metric + "Corrected"]
   var value = corrected !== null && corrected !== undefined ? corrected : reading[metric]
-  return value === undefined || value === null ? null : value
+  if (value === undefined || value === null) return null
+  // The API reports temperature in °C; display it in °F.
+  if (metric === "atmp") value = (value * 9) / 5 + 32
+  return value
 }
 
 function formatValue(value, metric) {
@@ -166,7 +169,7 @@ function valueText(reading, metric) {
   return formatValue(metricValue(reading, metric), metric)
 }
 
-// Compact value for the bar pill, e.g. "8µg", "442ppm", "24°C".
+// Compact value for the bar pill, e.g. "8µg", "442ppm", "75°F".
 function shortText(reading, metric) {
   var value = metricValue(reading, metric)
   if (value === null) return ""
@@ -232,7 +235,7 @@ function barMetrics() {
 
 // Segments for the bar pill: { label, value, color }. Exposure metrics carry
 // a label and a colored dot; temperature and humidity carry just a compact
-// value ("24°C", "45%") so the pill stays readable.
+// value ("75°F", "45%") so the pill stays readable.
 function barSegments(reading, accent) {
   if (!reading) return []
   var labels = { pm02: "PM2.5", rco2: "CO₂", atmp: "", rhum: "" }
