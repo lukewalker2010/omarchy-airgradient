@@ -116,11 +116,13 @@ Panel {
     root.fetchLocations()
     if (fetchProc.running) return
     fetchProc.command = [
-      "curl", "-fsS", "--max-time", "8",
-      "https://api.airgradient.com/public/api/v1/locations/"
-        + encodeURIComponent(locationId)
-        + "/measures/current?token=" + encodeURIComponent(apiToken)
+      "bash", "-c",
+      "read URL; curl -fsS --max-time 8 -K <(echo \"url = $URL\")"
     ]
+    fetchProc.url =
+      "https://api.airgradient.com/public/api/v1/locations/"
+      + encodeURIComponent(locationId)
+      + "/measures/current?token=" + encodeURIComponent(apiToken)
     fetchProc.running = true
   }
 
@@ -129,10 +131,12 @@ Panel {
   function fetchLocations() {
     if (apiToken === "" || locationsProc.running) return
     locationsProc.command = [
-      "curl", "-fsS", "--max-time", "8",
-      "https://api.airgradient.com/public/api/v1/locations/measures/current?token="
-        + encodeURIComponent(apiToken)
+      "bash", "-c",
+      "read URL; curl -fsS --max-time 8 -K <(echo \"url = $URL\")"
     ]
+    locationsProc.url =
+      "https://api.airgradient.com/public/api/v1/locations/measures/current?token="
+      + encodeURIComponent(apiToken)
     locationsProc.running = true
   }
 
@@ -154,7 +158,9 @@ Panel {
 
   Process {
     id: locationsProc
-    command: []
+    property string url: ""
+    stdinEnabled: true
+    onStarted: { write(url + "\n"); url = "" }
 
     stdout: StdioCollector {
       waitForEnd: true
@@ -184,7 +190,9 @@ Panel {
 
   Process {
     id: fetchProc
-    command: []
+    property string url: ""
+    stdinEnabled: true
+    onStarted: { write(url + "\n"); url = "" }
 
     stdout: StdioCollector {
       waitForEnd: true
