@@ -79,10 +79,12 @@ for the publishing checklist.
 ## Security
 
 The plugin runs unsandboxed inside `omarchy-shell`, like every Omarchy plugin.
-Your API token is stored in `~/.config/omarchy/shell.json` (0600) and is sent
-to `api.airgradient.com` only. It is never logged, but the token is visible in
-the `curl` process list for the instant of each request — keep this in mind on
-shared machines.
+Your API token is stored in `~/.config/omarchy/shell.json` (mode 0600) and is
+sent to `api.airgradient.com` only. The token is never logged and never appears
+in any process's command-line arguments — curl reads the URL from a pipe, not
+from argv, so it is invisible to `ps` and `/proc/PID/cmdline`. The token is
+still present in the `omarchy-shell` process's memory while the request is in
+flight.
 
 ## Files
 
